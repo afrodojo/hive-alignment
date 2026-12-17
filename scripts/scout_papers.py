@@ -7,7 +7,7 @@ import requests
 
 SUPA_URL = os.environ.get("SUPABASE_URL", "https://jsyooxahstzrhipbocss.supabase.co").rstrip("/")
 SUPA_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or os.environ.get("SUPABASE_ANON_KEY", "")
-TARGET_EMAIL = os.environ.get("HIVE_USER_EMAIL", "cyberdojosensei@gmail.com").strip().lower()
+TARGET_EMAIL = os.environ.get("HIVE_USER_EMAIL", "").strip().lower()
 SCOUT_QUERY = os.environ.get(
     "DOCTORAL_SCOUT_QUERY",
     "heart rate variability cognitive self-regulation executive function",
@@ -166,6 +166,9 @@ def scout_europe_pmc(query: str, max_results: int = 2):
 
 
 def main():
+    if not TARGET_EMAIL:
+        print("ERROR: Missing required HIVE_USER_EMAIL environment variable.")
+        raise SystemExit(1)
     if not SUPA_KEY:
         print("ERROR: Missing SUPABASE_SERVICE_ROLE_KEY environment variable.")
         return

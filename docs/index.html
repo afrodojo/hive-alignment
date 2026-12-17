@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <title>Hive Alignment | Executive Performance &amp; Personal Operating System</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://meet.jit.si; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; connect-src 'self' https://*.supabase.co wss://*.supabase.co https: blob: data:;">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
@@ -39,6 +40,9 @@
         <div id="auth-user-badge" class="hidden items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" title="Zero-Knowledge Sync Active"></span>
           <span id="auth-user-name" class="px-3 py-1.5 rounded-lg bg-emerald-950/70 border border-emerald-800/40 text-emerald-300 text-xs font-semibold"></span>
+          <button type="button" onclick="showEditProfileModal()" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-700/60 text-slate-300 hover:text-white font-semibold rounded-lg text-xs transition flex items-center gap-1 shadow-sm" title="Edit Profile">
+            <i data-lucide="user-cog" class="w-3 h-3 text-slate-400"></i> Profile
+          </button>
           <button type="button" onclick="showChangePasswordModal()" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-700/60 text-slate-300 hover:text-white font-semibold rounded-lg text-xs transition flex items-center gap-1 shadow-sm" title="Change Password">
             <i data-lucide="key" class="w-3 h-3 text-slate-400"></i> Key
           </button>
@@ -1160,7 +1164,7 @@
       <div id="seeker-locked-banner" class="bg-slate-900 border border-amber-800/40 rounded-2xl p-8 text-center space-y-4">
         <h3 class="text-xl font-bold text-white">Private Aspirant &amp; Seeker Vault</h3>
         <p class="text-xs text-slate-400 max-w-md mx-auto">
-          Restricted to authorized accounts (cyberdojosensei@gmail.com and Gabe Evans). Others require an invitation token to unlock.
+          Restricted to authorized @eds-360.com / @emergingdefensesolutions.com administrators or invited seekers with a verified invitation token.
         </p>
         <button type="button" onclick="openSeekerInviteModal()" class="px-6 py-2.5 bg-amber-500 text-slate-950 font-bold rounded-xl text-xs">Enter Invitation Code</button>
       </div>
@@ -2172,10 +2176,10 @@
             <label class="text-slate-400 block mb-1 font-medium">Agenda &amp; Study Focus</label>
             <textarea id="inv-agenda" rows="2" placeholder="Topics, 3Q drill targets, or action items..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-slate-200"></textarea>
           </div>
-          <label class="flex items-center gap-2 cursor-pointer text-[11px] text-amber-300">
-            <input type="checkbox" id="inv-include-seeker-code" checked class="rounded bg-slate-950 text-amber-500">
-            <span>Include Seeker Vault access code (<code class="font-mono">OMEGA-1911</code>) in invite</span>
-          </label>
+          <div class="space-y-1">
+            <label class="text-[11px] text-amber-300 font-medium block">Seeker Vault Invitation Token (Optional, Verified via Supabase)</label>
+            <input type="text" id="inv-seeker-code" placeholder="Enter an issued Seeker invite token to attach..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-slate-200 font-mono text-xs">
+          </div>
         </div>
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between space-y-3">
           <div class="space-y-2.5">
@@ -2386,6 +2390,32 @@
     </div>
   </div>
 
+  <!-- Edit Profile Modal -->
+  <div id="brotherhood-profile-modal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[99999] hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-emerald-900/40 rounded-2xl max-w-sm w-full p-6 space-y-5 shadow-2xl relative">
+      <button type="button" onclick="closeEditProfileModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white transition text-xl leading-none">&times;</button>
+      <div class="text-center space-y-1">
+        <h3 class="text-lg font-bold text-white tracking-tight">Edit Profile</h3>
+        <p class="text-xs text-slate-400">Update your display name or call-sign</p>
+      </div>
+      <form onsubmit="handleUpdateProfile(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="text-slate-400 block mb-1 font-medium">Account Email</label>
+          <input type="text" id="edit-profile-email-display" readonly class="w-full bg-slate-950/70 border border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-400 font-mono">
+        </div>
+        <div>
+          <label class="text-slate-400 block mb-1 font-medium">Display Name / Call-Sign</label>
+          <input type="text" id="edit-profile-name-input" required minlength="1" maxlength="80" placeholder="Your Name / Call-Sign" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-slate-200">
+        </div>
+        <div id="edit-profile-status-msg" class="hidden p-2.5 rounded-lg text-[11px] leading-tight"></div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeEditProfileModal()" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl font-semibold">Cancel</button>
+          <button type="submit" id="edit-profile-submit-btn" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold rounded-xl transition">Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Onboarding Wizard Modal -->
   <div id="onboarding-modal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[1000] hidden flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
@@ -2497,10 +2527,37 @@
 
     window.DEFAULT_PROTON_DRIVE_URL = 'https://drive.proton.me/u/1/pC4-NZ8H50HL9uc0AXs62lyyZHXWlu1ZD4zdKWtd2pPNsXykgBxOwE0ahcgrGo3g-SmqkaVNczhhMwNZ5TZfMQ==/folder/e0eLJ0PWkOuW4lJu3PTdCG5v-h-L8Qh5iaoGB1qBWDsS7xOKSE-uRnClcbaE2ZEULciuIWrV2ay0z-lvLTv8vA==';
 
-    window.SEEKER_AUTHORIZED_EMAILS = [
-      'cyberdojosensei@gmail.com',
-      'mrevans3571894@yahoo.com'
+    window.SUPER_ADMIN_DOMAINS = [
+      'eds-360.com',
+      'emergingdefensesolutions.com'
     ];
+
+    window.isSuperAdminDomain = function(email) {
+      if (!email || typeof email !== 'string') return false;
+      const normalized = email.trim().toLowerCase();
+      const atIdx = normalized.lastIndexOf('@');
+      if (atIdx < 0) return false;
+      const domain = normalized.slice(atIdx + 1);
+      return (window.SUPER_ADMIN_DOMAINS || []).includes(domain);
+    };
+
+    window.verifySeekerInviteToken = async function(rawCode) {
+      const code = (rawCode || '').trim();
+      if (!code || code.length > 128) return false;
+      const client = window.getSupaClient();
+      if (!client || !window.currentUserSession) return false;
+      try {
+        const { data, error } = await client
+          .from('seeker_invites')
+          .select('id, active')
+          .eq('code', code)
+          .eq('active', true)
+          .maybeSingle();
+        return !error && !!data;
+      } catch (e) {
+        return false;
+      }
+    };
 
     window.BATTLE_TOPIC_LIBRARY = {
       work: ['Negotiation', 'Emotional intelligence', 'Decision-making', 'Stoicism', 'Time management'],
@@ -2724,9 +2781,7 @@
       groupMeUrl: '',
       protonNotebookUrl: window.DEFAULT_PROTON_DRIVE_URL,
       wearableTelemetry: JSON.parse(JSON.stringify(window.DEFAULT_WEARABLE_TELEMETRY)),
-      brotherContacts: [
-        { id: 'bro_gabe', name: 'Gabe Evans', email: 'mrevans3571894@yahoo.com', selected: true }
-      ],
+      brotherContacts: [],
       omegaNotebooks: [
         {
           id: 'om_1',
@@ -3112,14 +3167,13 @@
     };
 
     window.enforceSeekerAccess = function() {
+      const user = window.currentUserSession;
       const email = (
-        window.currentUserSession?.email ||
-        window.currentUserSession?.user_metadata?.email ||
-        localStorage.getItem('hive_active_profile_key') ||
+        user?.email ||
+        user?.user_metadata?.email ||
         ''
       ).trim().toLowerCase();
-      const authList = (window.SEEKER_AUTHORIZED_EMAILS || []).map(e => e.toLowerCase());
-      const unlocked = authList.includes(email) || !!window.userAppState.seekerUnlocked;
+      const unlocked = window.isSuperAdminDomain(email) || !!window.userAppState?.seekerUnlocked;
 
       const lockedBanner = document.getElementById('seeker-locked-banner');
       const unlockedContent = document.getElementById('seeker-unlocked-content');
@@ -3636,21 +3690,24 @@
         const slpJson = slpRes.ok ? await slpRes.json() : {};
 
         const tel = getWearableTelemetry();
-        const latestRec = recJson?.records?.[0]?.score;
+        const recRecords = Array.isArray(recJson?.records) ? recJson.records : [];
+        const latestRec = recRecords[0]?.score;
         if (latestRec) {
           tel.whoop.recovery = Math.round(latestRec.recovery_score ?? tel.whoop.recovery);
           tel.whoop.hrv = Math.round(latestRec.hrv_rmssd_milli ?? tel.whoop.hrv);
           tel.whoop.rhr = Math.round(latestRec.resting_heart_rate ?? tel.whoop.rhr);
           if (latestRec.spo2_percentage) tel.whoop.spo2 = Number(latestRec.spo2_percentage).toFixed(1);
           if (latestRec.skin_temp_celsius) tel.whoop.skinTemp = Number(latestRec.skin_temp_celsius).toFixed(2);
-          const hist = (recJson.records || []).map(r => Math.round(r?.score?.recovery_score || 0)).filter(n => n > 0).reverse();
+          const hist = recRecords.map(r => Math.round(r?.score?.recovery_score || 0)).filter(n => n > 0).reverse();
           if (hist.length) tel.whoop.trend7d = hist;
         }
 
-        const latestCyc = cycJson?.records?.[0]?.score;
+        const cycRecords = Array.isArray(cycJson?.records) ? cycJson.records : [];
+        const latestCyc = cycRecords[0]?.score;
         if (latestCyc && latestCyc.strain != null) tel.whoop.strain = Number(latestCyc.strain).toFixed(1);
 
-        const latestSlp = slpJson?.records?.[0]?.score;
+        const slpRecords = Array.isArray(slpJson?.records) ? slpJson.records : [];
+        const latestSlp = slpRecords[0]?.score;
         if (latestSlp && latestSlp.sleep_performance_percentage) {
           tel.whoop.sleepPerf = Math.round(latestSlp.sleep_performance_percentage);
         }
@@ -3945,10 +4002,14 @@
         const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/editions/quran-uthmani,en.sahih,ar.muyassar`);
         if (!res.ok) throw new Error(`AlQuran API returned HTTP ${res.status}`);
         const json = await res.json();
-        const arData = json?.data?.[0];
-        const enData = json?.data?.[1];
-        const tafsirData = json?.data?.[2];
-        if (!arData || !enData) throw new Error('Could not parse Surah payload.');
+        const editions = Array.isArray(json?.data) ? json.data : [];
+        const arData = editions[0];
+        const enData = editions[1];
+        const tafsirData = editions[2];
+        if (!arData || !enData || !Array.isArray(arData.ayahs) || !Array.isArray(enData.ayahs)) {
+          throw new Error('Could not parse Surah payload.');
+        }
+        const tafsirAyahs = Array.isArray(tafsirData?.ayahs) ? tafsirData.ayahs : [];
 
         let startAyah = 1;
         let endAyah = enData.ayahs.length;
@@ -3972,7 +4033,7 @@
         for (let i = startAyah - 1; i < endAyah; i++) {
           const enAyah = enData.ayahs[i];
           const arAyah = arData.ayahs[i];
-          const tafsirAyah = tafsirData?.ayahs?.[i];
+          const tafsirAyah = tafsirAyahs[i];
           if (enAyah) {
             compiledLines.push(`[${surahNum}:${enAyah.numberInSurah}] ${enAyah.text}`);
             if (arAyah) compiledLines.push(`Arabic: ${arAyah.text}`);
@@ -5840,9 +5901,7 @@
 
     // BROTHERHOOD STUDY & MEETING INVITE ENGINE
     window.openBrotherInviteModal = function(presetMode) {
-      window.userAppState.brotherContacts = window.userAppState.brotherContacts || [
-        { id: 'bro_gabe', name: 'Gabe Evans', email: 'mrevans3571894@yahoo.com', selected: true }
-      ];
+      window.userAppState.brotherContacts = window.userAppState.brotherContacts || [];
 
       const zkBox = document.getElementById('zk-accountability-preview');
       if (zkBox) zkBox.innerText = buildZeroKnowledgeAccountabilityText();
@@ -6017,7 +6076,8 @@
       const duration = parseInt(document.getElementById('inv-duration').value || '45', 10);
       const roomUrl = document.getElementById('inv-room-url').value.trim();
       const agenda = document.getElementById('inv-agenda').value.trim();
-      const includeCode = document.getElementById('inv-include-seeker-code').checked;
+      const invCode = (document.getElementById('inv-seeker-code')?.value || '').trim();
+      const includeCode = Boolean(invCode);
       const selectedBros = (window.userAppState.brotherContacts || []).filter(b => b.selected);
 
       const params = new URLSearchParams();
@@ -6025,7 +6085,7 @@
       params.set('invDate', date);
       params.set('invTime', start);
       if (roomUrl) params.set('invRoom', roomUrl);
-      if (includeCode) params.set('invCode', 'OMEGA-1911');
+      if (includeCode) params.set('invCode', invCode);
       const cockpitInviteUrl = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
 
       const broNames = selectedBros.length ? selectedBros.map(b => b.name).join(', ') : 'Brothers';
@@ -6036,7 +6096,7 @@
         `Invited: ${broNames}`,
         roomUrl ? `Join Meeting Room: ${roomUrl}` : '',
         `Cockpit Sync Link: ${cockpitInviteUrl}`,
-        includeCode ? `Seeker Vault Access Code: OMEGA-1911` : '',
+        includeCode ? `Seeker Vault Access Token: ${invCode}` : '',
         agenda ? `\nAgenda & Study Focus:\n${agenda}` : ''
       ].filter(Boolean);
 
@@ -6188,7 +6248,7 @@
         time: inv.invTime || 'Scheduled'
       });
 
-      if (inv.invCode === 'OMEGA-1911' || inv.invCode === 'TAU-RHO-1964') {
+      if (inv.invCode && await window.verifySeekerInviteToken(inv.invCode)) {
         window.userAppState.seekerUnlocked = true;
       }
 
@@ -6377,7 +6437,7 @@
         const res = await fetch(url);
         if (!res.ok) throw new Error(`OpenAlex returned HTTP ${res.status}`);
         const json = await res.json();
-        const works = json?.results || [];
+        const works = Array.isArray(json?.results) ? json.results : [];
         window.openAlexCachedResults = works;
 
         if (stEl) {
@@ -6388,7 +6448,8 @@
           listEl.innerHTML = works.map((w, idx) => {
             const title = w.display_name || w.title || 'Untitled Work';
             const year = w.publication_year || 'n.d.';
-            const authors = (w.authorships || []).slice(0, 3).map(a => a.author?.display_name).filter(Boolean).join(', ') || 'Scholarly Author';
+            const authorships = Array.isArray(w?.authorships) ? w.authorships : [];
+            const authors = authorships.slice(0, 3).map(a => a?.author?.display_name).filter(Boolean).join(', ') || 'Scholarly Author';
             const citedBy = w.cited_by_count || 0;
             const venue = w.primary_location?.source?.display_name || 'OpenAlex Index';
             const oaUrl = w.open_access?.oa_url || w.doi || w.id || '';
@@ -6429,7 +6490,8 @@
       if (!w) return;
       const title = w.display_name || w.title || 'Scholarly Paper';
       const year = w.publication_year || '2026';
-      const authors = (w.authorships || []).slice(0, 3).map(a => a.author?.display_name).filter(Boolean).join(', ') || 'Scholarly Author';
+      const authorships = Array.isArray(w?.authorships) ? w.authorships : [];
+      const authors = authorships.slice(0, 3).map(a => a?.author?.display_name).filter(Boolean).join(', ') || 'Scholarly Author';
       const venue = w.primary_location?.source?.display_name || 'OpenAlex Citation Graph';
       const abstract = reconstructOpenAlexAbstract(w.abstract_inverted_index) || `Seminal work "${title}" by ${authors} (${year}), cited ${w.cited_by_count || 0} times.`;
       const distilled = distillTextToMicroSession(title, abstract);
@@ -7713,6 +7775,75 @@
       if (pw) pw.classList.add('hidden');
     };
 
+    window.showEditProfileModal = function() {
+      if (!window.currentUserSession) {
+        window.showLoginModal();
+        return;
+      }
+      const modal = document.getElementById('brotherhood-profile-modal');
+      const emailEl = document.getElementById('edit-profile-email-display');
+      const nameEl = document.getElementById('edit-profile-name-input');
+      const msgEl = document.getElementById('edit-profile-status-msg');
+      if (emailEl) emailEl.value = window.currentUserSession.email || '';
+      if (nameEl) {
+        nameEl.value = window.currentUserSession.user_metadata?.full_name || window.currentUserSession.email?.split('@')[0] || '';
+      }
+      if (msgEl) msgEl.className = 'hidden';
+      if (modal) modal.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.closeEditProfileModal = function() {
+      const modal = document.getElementById('brotherhood-profile-modal');
+      if (modal) modal.classList.add('hidden');
+    };
+
+    window.handleUpdateProfile = async function(e) {
+      if (e) e.preventDefault();
+      const nameInput = document.getElementById('edit-profile-name-input');
+      const btn = document.getElementById('edit-profile-submit-btn');
+      const msg = document.getElementById('edit-profile-status-msg');
+      const fullName = (nameInput?.value || '').trim().slice(0, 80);
+
+      if (!fullName) {
+        msg.className = 'p-3 bg-rose-950/70 border border-rose-800/60 text-rose-300 rounded-xl text-xs block';
+        msg.innerText = 'Display name cannot be empty.';
+        return;
+      }
+
+      msg.className = 'hidden';
+      btn.disabled = true;
+      btn.innerText = 'Saving...';
+
+      try {
+        const client = window.getSupaClient();
+        if (!client) throw new Error('Supabase gateway not initialized.');
+
+        const { data, error } = await client.auth.updateUser({
+          data: { full_name: fullName }
+        });
+        if (error) throw error;
+
+        if (data?.user) window.currentUserSession = data.user;
+        const badgeName = document.getElementById('auth-user-name');
+        if (badgeName) {
+          badgeName.innerText = fullName;
+        }
+
+        msg.className = 'p-3 bg-emerald-950/70 border border-emerald-800/60 text-emerald-300 rounded-xl text-xs block';
+        msg.innerText = 'Profile updated successfully!';
+        setTimeout(() => {
+          window.closeEditProfileModal();
+        }, 900);
+      } catch (err) {
+        msg.className = 'p-3 bg-rose-950/70 border border-rose-800/60 text-rose-300 rounded-xl text-xs block';
+        msg.innerText = err.message || 'Failed to update profile.';
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Save Profile';
+      }
+    };
+
     window.returnToLoginModal = function() {
       window.closePasswordModal();
       window.showLoginModal();
@@ -7845,7 +7976,7 @@
         const badge = document.getElementById('auth-user-badge');
         badge.classList.remove('hidden');
         badge.classList.add('flex');
-        document.getElementById('auth-user-name').innerText = email.split('@')[0];
+        document.getElementById('auth-user-name').innerText = res.data.user?.user_metadata?.full_name || email.split('@')[0];
 
         await pullCloudUserData(false);
         renderAllUI();
@@ -7903,8 +8034,12 @@
       const key = (
         window.currentUserSession?.email ||
         localStorage.getItem('hive_active_profile_key') ||
-        'cyberdojosensei@gmail.com'
+        ''
       ).trim().toLowerCase();
+      if (!key) {
+        if (manualTrigger) setSyncFeedback('Sign in to sync your encrypted vault.', true);
+        return;
+      }
 
       try {
         const { data, error } = await client.from('brotherhood_status').select('*').eq('brother', key).maybeSingle();
@@ -8687,16 +8822,21 @@
 
     window.openSeekerInviteModal = () => document.getElementById('seeker-invite-modal').classList.remove('hidden');
     window.closeSeekerInviteModal = () => document.getElementById('seeker-invite-modal').classList.add('hidden');
-    window.handleUnlockSeeker = function(e) {
+    window.handleUnlockSeeker = async function(e) {
       e.preventDefault();
       const code = document.getElementById('seeker-code-input').value.trim();
-      if (code === 'OMEGA-1911' || code === 'TAU-RHO-1964') {
+      if (!window.currentUserSession) {
+        alert("Sign in first to verify your Seeker invitation token.");
+        window.showLoginModal();
+        return;
+      }
+      if (window.isSuperAdminDomain(window.currentUserSession.email) || await window.verifySeekerInviteToken(code)) {
         window.userAppState.seekerUnlocked = true;
         renderAllUI();
-        pushCloudUserData();
+        await pushCloudUserData();
         closeSeekerInviteModal();
       } else {
-        alert("Invalid invitation code.");
+        alert("Invalid or inactive invitation token.");
       }
     };
 
@@ -8830,7 +8970,7 @@
             const badge = document.getElementById('auth-user-badge');
             badge.classList.remove('hidden');
             badge.classList.add('flex');
-            document.getElementById('auth-user-name').innerText = window.currentUserSession.email.split('@')[0];
+            document.getElementById('auth-user-name').innerText = window.currentUserSession.user_metadata?.full_name || window.currentUserSession.email.split('@')[0];
             await pullCloudUserData(false);
             try { renderAllUI(); } catch (e) {}
           }

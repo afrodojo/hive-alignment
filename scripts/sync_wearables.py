@@ -10,7 +10,7 @@ import requests
 
 SUPA_URL = os.environ.get("SUPABASE_URL", "https://jsyooxahstzrhipbocss.supabase.co").rstrip("/")
 SUPA_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or os.environ.get("SUPABASE_ANON_KEY", "")
-TARGET_EMAIL = os.environ.get("HIVE_USER_EMAIL", "cyberdojosensei@gmail.com").strip().lower()
+TARGET_EMAIL = os.environ.get("HIVE_USER_EMAIL", "").strip().lower()
 
 GARMIN_EMAIL = os.environ.get("GARMIN_EMAIL", "").strip()
 GARMIN_PASSWORD = os.environ.get("GARMIN_PASSWORD", "").strip()
@@ -438,6 +438,9 @@ def sync_whoop(telemetry):
 
 
 def main():
+    if not TARGET_EMAIL:
+        print("ERROR: Missing required HIVE_USER_EMAIL environment variable.")
+        raise SystemExit(1)
     if not SUPA_KEY:
         print("ERROR: Missing SUPABASE_SERVICE_ROLE_KEY or SUPABASE_ANON_KEY environment variable.")
         return
